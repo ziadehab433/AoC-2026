@@ -1,8 +1,10 @@
 package main
 
 import (
+	"cmp"
 	"fmt"
 	"os"
+	"slices"
 )
 
 func main() {
@@ -19,8 +21,10 @@ func main() {
 		input = input[:length-1]
 	}
 
+	wayPoints := []byte{'r', 'o', 'y', 'g', 'b', 'v'}
+	input = rearrangeInput(input, wayPoints)
+
 	sum := 0
-	wayPoints := "roygbv"
 	current := 1
 	for _, v := range input {
 		for {
@@ -35,4 +39,20 @@ func main() {
 	}
 
 	fmt.Println("puzzle answer is ", sum)
+}
+
+func rearrangeInput(input, wayPoints []byte) []byte {
+	slices.SortFunc(input, func(i, j byte) int {
+		left := slices.Index(wayPoints, i)
+		right := slices.Index(wayPoints, j)
+		// because 'r' with index 0 should be in the front
+		// the rest shoud be in descending order
+		if left == 0 {
+			return -1
+		}
+		return cmp.Compare(right, left)
+
+	})
+
+	return input
 }
